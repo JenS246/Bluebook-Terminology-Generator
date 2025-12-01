@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Bluebook Citation Terminology Challenge</title>
+    <!-- React & ReactDOM from CDN -->
+    <script
+      src="https://unpkg.com/react@18/umd/react.development.js"
+      crossorigin
+    ></script>
+    <script
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+      crossorigin
+    ></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      // Bluebook Citation Terminology Challenge
+      // Browser-ready React version
+
+      const TERM_POOL = [
+        {
+          word: "ID",
+          clue: "Short form citation used for the immediately preceding authority."
+        },
+        {
+          word: "SUPRA",
+          clue: "Signal used to refer back to an authority cited fully earlier in the document."
+        },
+        {
+          word: "INFRA",
+          clue: "Cross-reference signal pointing the reader to material that appears later in the document."
+        },
+        {
+          word: "NOTE",
+          clue: "Scholarly writing in a law review, often authored by a student."
+        },
+        {
+          word: "TABLE",
+          clue: "Bluebook section that provides jurisdiction-specific citation formats."
+        },
+        {
+          word: "STATE",
+          clue: "Nonfederal jurisdiction whose courts follow their own citation rules, often listed in Bluebook tables."
+        },
+        {
+          word: "FEDERAL",
+          clue: "System of U.S. courts whose reporters and rules are set out in the Bluebook front matter."
+        },
+        {
+          word: "SIGNAL",
+          clue: "Word or phrase placed before a citation to show how the cited authority supports the proposition."
+        },
+        {
+          word: "VOLUME",
+          clue: "Number identifying the book of a reporter or code where an authority is published."
+        },
+        {
+          word: "REPORTER",
+          clue: "Published series of books that print judicial opinions."
+        },
+        {
+          word: "STATUTE",
+          clue: "Written law enacted by a legislature and cited using a code or session law format."
+        },
+        {
+          word: "PRIMARY",
+          clue: "Authority that has the force of law, such as cases, statutes, or regulations."
+        },
+        {
+          word: "SECONDARY",
+          clue: "Authority that explains or analyzes the law, such as treatises, law reviews, and restatements."
+        },
+        {
+          word: "PINCITE",
+          clue: "Specific page or paragraph within a source where the cited proposition is found."
+        },
+        {
+          word: "BLUEBOOK",
+          clue: "Uniform system of citation that sets national standards for legal citations."
+        },
+        {
+          word: "HEADNOTE",
+          clue: "Editorial summary of a legal point in a case, not itself authority under the Bluebook."
+        },
+        {
+          word: "FOOTNOTE",
+          clue: "Note placed at the bottom of a page where legal citations and explanatory material often appear."
+        },
+        {
+          word: "BRACKETS",
+          clue: "Punctuation used to show added or altered material within a quotation."
+        },
+        {
+          word: "PARENTHESES",
+          clue: "Punctuation used at the end of a citation to explain the authority or provide additional information."
+        },
+        {
+          word: "CITATION",
+          clue: "Reference that tells the reader where to find a legal authority in print or electronic sources."
+        },
+        {
+          word: "PARALLEL",
+          clue: "Citation to the same case in more than one reporter."
+        },
+        {
+          word: "PINPOINT",
+          clue: "Also called a pincite; directs the reader to the exact page supporting the proposition."
+        },
+        {
+          word: "SHORTFORM",
+          clue: "Abbreviated citation used after a full citation has already been provided."
+        },
+        {
+          word: "STRINGCITE",
+          clue: "Series of citations presented together to show the weight or breadth of authority."
+        },
+        {
+          word: "ANNOTATION",
+          clue: "Publisher-added commentary or explanation accompanying a statute or case."
+        },
+        {
+          word: "SUBSECTION",
+          clue: "Smaller part of a statute or rule indicated with a lower-case letter or number."
+        },
+        {
+          word: "UNPUBLISHED",
+          clue: "Opinion that is not printed in the official reporter and may have limited precedential value."
+        },
+        {
+          word: "PERCURIAM",
+          clue: "Opinion issued in the name of the court rather than a specific judge."
+        },
+        {
+          word: "ENBANC",
+          clue: "Session where a case is heard by all the judges of an appellate court, not a smaller panel."
+        },
+        {
+          word: "DISSENT",
+          clue: "Opinion that disagrees with the majority and explains a different view of the law."
+        },
+        {
+          word: "CONCURRENCE",
+          clue: "Opinion that agrees with the judgment but uses different reasoning."
+        },
+        {
+          word: "JURISDICTION",
+          clue: "A court's power to hear a case; key for choosing the right Bluebook table."
+        },
+        {
+          word: "JURISPRUDENCE",
+          clue: "Body of case law that develops legal principles over time."
+        },
+        {
+          word: "ADMINISTRATIVE",
+          clue: "Relating to agency rules and decisions that have their own citation formats in the Bluebook."
+        },
+        {
+          word: "REGULATION",
+          clue: "Rule issued by an administrative agency under authority granted by statute."
+        },
+        {
+          word: "HEREINAFTER",
+          clue: "Term used in short forms to refer back to a source with a long title."
+        },
+        {
+          word: "CROSSREFERENCE",
+          clue: "Direction in a document or table that sends the reader to another location for related material."
+        },
+        {
+          word: "ANNOTATED",
+          clue: "Describes codes or compilations that include editorial notes and case summaries."
+        },
+        {
+          word: "SECTIONNUMBER",
+          clue: "Numeric part of a statute or rule that identifies the specific section being cited."
+        },
+        {
+          word: "PARAGRAPH",
+          clue: "Numbered or lettered unit of text used for pinpoint citations in some authorities."
+        }
+      ];
+
+      const LEVEL_COUNT = 6;
+      const MAX_WRONG = 6;
+
+      function buildTermSet() {
+        const pool = [...TERM_POOL];
+        // Fisher–Yates shuffle
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+        const selected = pool.slice(0, LEVEL_COUNT);
+        // Sort from shorter to longer words so early levels are simpler
+        selected.sort((a, b) => {
+          const lenDiff = a.word.length - b.word.length;
+          if (lenDiff !== 0) return lenDiff;
+          return a.word.localeCompare(b.word);
+        });
+        return selected;
+      }
+
+      function BluebookTerminologyGame() {
+        const [terms] = React.useState(() => buildTermSet());
+        const [levelIndex, setLevelIndex] = React.useState(0);
+        const [guessedLetters, setGuessedLetters] = React.useState([]);
+        const [wrongLetters, setWrongLetters] = React.useState([]);
+        const [status, setStatus] = React.useState("playing"); // "playing" | "won" | "lost"
+        const [message, setMessage] = React.useState("");
+        const [lastGuessLetter, setLastGuessLetter] = React.useState(null);
+        const [lastGuessType, setLastGuessType] = React.useState(null); // "correct" | "wrong" | null
+
+        const totalLevels = terms.length;
+        const currentTerm = terms[levelIndex];
+        const rawWord = currentTerm.word;
+        const word = rawWord.toUpperCase();
+
+        const uniqueLettersInWord = React.useMemo(
+          () =>
+            Array.from(
+              new Set(
+                word
+                  .split("")
+                  .filter((ch) => /[A-Z]/.test(ch))
+              )
+            ),
+          [word]
+        );
+
+        const wrongCount = wrongLetters.length;
+        const tiltAmount = status === "lost" ? 18 : wrongCount * 3;
+
+        const resetLevel = (newIndex) => {
+          setLevelIndex(newIndex);
+          setGuessedLetters([]);
+          setWrongLetters([]);
+          setStatus("playing");
+          setMessage("");
+          setLastGuessLetter(null);
+          setLastGuessType(null);
+        };
+
+        const handleGuess = (rawLetter) => {
+          if (status !== "playing") return;
+
+          const letter = rawLetter.toUpperCase().trim();
+
+          if (!/^[A-Z]$/.test(letter)) {
+            setMessage("Please click a single letter A–Z.");
+            return;
+          }
+
+          if (guessedLetters.includes(letter) || wrongLetters.includes(letter)) {
+            setMessage(`You already tried “${letter}.”`);
+            return;
+          }
+
+          if (word.includes(letter)) {
+            const newGuessed = [...guessedLetters, letter];
+            setGuessedLetters(newGuessed);
+            setLastGuessLetter(letter);
+            setLastGuessType("correct");
+
+            const allRevealed = uniqueLettersInWord.every((ch) =>
+              newGuessed.includes(ch)
+            );
+
+            if (allRevealed) {
+              setStatus("won");
+              setMessage("Nice work! You balanced the scale for this term.");
+            } else {
+              setMessage(`Good eye! “${letter}” is in this term.`);
+            }
+          } else {
+            const newWrong = [...wrongLetters, letter];
+            setWrongLetters(newWrong);
+            setLastGuessLetter(letter);
+            setLastGuessType("wrong");
+
+            if (newWrong.length >= MAX_WRONG) {
+              setStatus("lost");
+              setMessage(
+                `The scale tipped over! The term was “${word}.” Review the clue and try again.`
+              );
+            } else {
+              setMessage(`Nope — “${letter}” isn’t in this term.`);
+            }
+          }
+        };
+
+        const handleAlphabetClick = (letter) => {
+          handleGuess(letter);
+        };
+
+        const handleRetryLevel = () => {
+          resetLevel(levelIndex);
+        };
+
+        const handleNextLevel = () => {
+          if (levelIndex < totalLevels - 1) {
+            resetLevel(levelIndex + 1);
+          }
+        };
+
+        const renderWordDisplay = () => {
+          const completeClass = status === "won" ? " bb-word-complete" : "";
+
+          return (
+            <div className={"bb-word-display" + completeClass}>
+              {word.split("").map((ch, idx) => {
+                if (!/[A-Z]/.test(ch)) {
+                  return (
+                    <span key={idx} className="bb-letter bb-non-letter">
+                      {ch}
+                    </span>
+                  );
+                }
+                const isRevealed = guessedLetters.includes(ch);
+                return (
+                  <span
+                    key={idx}
+                    className={
+                      "bb-letter" + (isRevealed ? " bb-letter-revealed" : "")
+                    }
+                  >
+                    {isRevealed ? ch : ""}
+                    <span className="bb-underline" />
+                  </span>
+                );
+              })}
+            </div>
+          );
+        };
+
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+        const isLastLevel = levelIndex === totalLevels - 1;
+        const nextTermAvailable = status === "won" && !isLastLevel;
+        const gameCompleted = status === "won" && isLastLevel;
+
+        return (
+          <div className="bb-game-root">
+            <style>{`
+        .bb-game-root {
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: radial-gradient(circle at top, #1f6ad5 0, #0b2a5b 45%, #020819 100%);
+          font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          color: #ffffff;
+          padding: 16px;
+          box-sizing: border-box;
+        }
+
+        .bb-card {
+          background: rgba(255, 255, 255, 0.98);
+          color: #0b2a5b;
+          border-radius: 24px;
+          box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+          padding: 24px 24px 28px;
+          max-width: 960px;
+          width: 100%;
+          box-sizing: border-box;
+          display: grid;
+          grid-template-columns: minmax(0, 3fr) minmax(0, 2.5fr);
+          gap: 24px;
+          position: relative;
+          overflow: visible;
+        }
+
+        @media (max-width: 800px) {
+          .bb-card {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        .bb-header {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          margin-bottom: 12px;
+        }
+
+        .bb-title-row {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 8px;
+        }
+
+        .bb-title {
+          font-size: 1.4rem;
+          font-weight: 800;
+          letter-spacing: 0.03em;
+          text-transform: uppercase;
+          color: #0b2a5b;
+        }
+
+        .bb-subtitle {
+          font-size: 0.85rem;
+          color: #345896;
+          text-transform: uppercase;
+          letter-spacing: 0.12em;
+          white-space: nowrap;
+        }
+
+        .bb-main-panel {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .bb-word-display {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          padding: 12px 10px;
+          border-radius: 18px;
+          background: rgba(15, 53, 120, 0.04);
+          border: 1px solid rgba(17, 70, 163, 0.18);
+          transition: box-shadow 200ms ease-out, transform 200ms ease-out;
+        }
+
+        .bb-word-complete {
+          box-shadow: 0 0 0 2px #148244, 0 0 18px rgba(20, 130, 68, 0.55);
+          transform: translateY(-1px);
+          animation: bb-word-glow 650ms ease-out;
+        }
+
+        .bb-letter {
+          position: relative;
+          min-width: 22px;
+          min-height: 32px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 700;
+          font-size: 1.1rem;
+          color: #0b2a5b;
+        }
+
+        .bb-letter-revealed {
+          animation: bb-pop-in 150ms ease-out;
+        }
+
+        .bb-underline {
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 18px;
+          height: 2px;
+          background: #1f6ad5;
+          border-radius: 999px;
+        }
+
+        .bb-non-letter {
+          min-width: 14px;
+        }
+
+        @keyframes bb-pop-in {
+          from {
+            transform: scale(0.7);
+            opacity: 0;
+          }
+          to {
+            transform: scale(1);
+            opacity: 1;
+          }
+        }
+
+        @keyframes bb-word-glow {
+          0% {
+            box-shadow: 0 0 0 0 rgba(20, 130, 68, 0.0);
+          }
+          40% {
+            box-shadow: 0 0 0 2px #148244, 0 0 22px rgba(20, 130, 68, 0.7);
+          }
+          100% {
+            box-shadow: 0 0 0 2px #148244, 0 0 18px rgba(20, 130, 68, 0.55);
+          }
+        }
+
+        .bb-clue-box {
+          padding: 10px 12px;
+          border-radius: 14px;
+          background: #f3f6ff;
+          border: 1px solid rgba(31, 106, 213, 0.2);
+          font-size: 0.86rem;
+          color: #0b2a5b;
+        }
+
+        .bb-clue-label {
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.12em;
+          font-size: 0.7rem;
+          color: #1f6ad5;
+          margin-bottom: 3px;
+        }
+
+        .bb-input-area {
+          margin-top: 4px;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .bb-alpha-grid {
+          display: grid;
+          grid-template-columns: repeat(13, minmax(0, 1fr));
+          gap: 4px;
+          margin-top: 4px;
+        }
+
+        @media (max-width: 600px) {
+          .bb-alpha-grid {
+            grid-template-columns: repeat(9, minmax(0, 1fr));
+          }
+        }
+
+        .bb-alpha-btn {
+          padding: 4px 0;
+          border-radius: 999px;
+          border: 1px solid rgba(15, 53, 120, 0.25);
+          background: #ffffff;
+          color: #0b2a5b;
+          font-size: 0.72rem;
+          font-weight: 600;
+          cursor: pointer;
+          text-transform: uppercase;
+          transition: background 100ms ease-out, transform 100ms ease-out, box-shadow 100ms ease-out, opacity 120ms, border-color 120ms ease-out, color 120ms ease-out;
+        }
+
+        .bb-alpha-btn.used {
+          background: #e1e7fb;
+          color: #6476a5;
+          border-color: rgba(15, 53, 120, 0.08);
+          cursor: default;
+          opacity: 0.7;
+          box-shadow: none;
+        }
+
+        .bb-alpha-btn:not(.used):hover {
+          background: #e3ecff;
+          transform: translateY(-0.5px);
+          box-shadow: 0 2px 5px rgba(20, 49, 99, 0.25);
+        }
+
+        .bb-alpha-btn:not(.used):active {
+          transform: translateY(0);
+          box-shadow: none;
+        }
+
+        @keyframes bb-flash-correct {
+          0% {
+            background: #c8f7df;
+            border-color: #148244;
+            box-shadow: 0 0 0 0 rgba(20, 130, 68, 0.4);
+          }
+          60% {
+            background: #dffbea;
+            border-color: #148244;
+            box-shadow: 0 0 0 6px rgba(20, 130, 68, 0.0);
+          }
+          100% {
+            background: #e1e7fb;
+            border-color: rgba(15, 53, 120, 0.08);
+            box-shadow: none;
+          }
+        }
+
+        @keyframes bb-flash-wrong {
+          0% {
+            background: #ffdde0;
+            border-color: #c62828;
+            box-shadow: 0 0 0 0 rgba(198, 40, 40, 0.4);
+          }
+          60% {
+            background: #ffe9eb;
+            border-color: #c62828;
+            box-shadow: 0 0 0 6px rgba(198, 40, 40, 0.0);
+          }
+          100% {
+            background: #ffdde0;
+            border-color: #c62828;
+            box-shadow: none;
+          }
+        }
+
+        .bb-alpha-btn.flash-correct {
+          animation: bb-flash-correct 350ms ease-out;
+        }
+
+        .bb-alpha-btn.flash-wrong {
+          animation: bb-flash-wrong 350ms ease-out;
+        }
+
+        .bb-alpha-btn.bb-alpha-wrong {
+          background: #ffdde0;
+          color: #b71c1c;
+          border-color: #c62828;
+        }
+
+        .bb-status-line {
+          min-height: 20px;
+          font-size: 0.82rem;
+          color: #0b2a5b;
+          margin-top: 2px;
+        }
+
+        .bb-status-line.win {
+          color: #148244;
+          font-weight: 600;
+        }
+
+        .bb-status-line.lose {
+          color: #c62828;
+          font-weight: 600;
+        }
+
+        .bb-progress-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          margin-top: 4px;
+          font-size: 0.78rem;
+          color: #345896;
+        }
+
+        .bb-dot-row {
+          display: flex;
+          gap: 4px;
+        }
+
+        .bb-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 999px;
+          border: 1px solid #1f6ad5;
+          background: #ffffff;
+        }
+
+        .bb-dot.filled {
+          background: #1f6ad5;
+        }
+
+        .bb-right-panel {
+          background: radial-gradient(circle at top, #f1f5ff 0, #d7e4ff 40%, #f7f9ff 100%);
+          border-radius: 18px;
+          padding: 12px 12px 16px;
+          border: 1px solid rgba(31, 106, 213, 0.25);
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .bb-scale-wrapper {
+          flex: 1;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 8px 0;
+        }
+
+        .bb-scale {
+          position: relative;
+          width: 200px;
+          height: 170px;
+        }
+
+        .bb-scale-base {
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 90px;
+          height: 12px;
+          border-radius: 999px;
+          background: linear-gradient(90deg, #0b2a5b, #143b80, #0b2a5b);
+          box-shadow: 0 3px 6px rgba(6, 20, 48, 0.45);
+        }
+
+        .bb-scale-pillar {
+          position: absolute;
+          bottom: 12px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 14px;
+          height: 78px;
+          border-radius: 999px;
+          background: linear-gradient(180deg, #1f6ad5, #0b2a5b);
+          box-shadow: 0 4px 10px rgba(6, 20, 48, 0.35);
+        }
+
+        .bb-scale-cap {
+          position: absolute;
+          bottom: 90px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 70px;
+          height: 10px;
+          border-radius: 999px;
+          background: linear-gradient(90deg, #0b2a5b, #214b93, #0b2a5b);
+        }
+
+        .bb-scale-beam {
+          position: absolute;
+          bottom: 110px;
+          left: 50%;
+          transform-origin: 50% 50%;
+          width: 180px;
+          height: 6px;
+          border-radius: 999px;
+          background: linear-gradient(90deg, #0b2a5b, #234f9b, #0b2a5b);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 18px;
+          box-sizing: border-box;
+          box-shadow: 0 3px 8px rgba(6, 20, 48, 0.35);
+          transition: transform 180ms ease-out;
+        }
+
+        .bb-scale-beam-inner {
+          width: 100%;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .bb-scale-arm {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 4px;
+        }
+
+        .bb-scale-chain-lines {
+          display: flex;
+          align-items: flex-start;
+          justify-content: center;
+          gap: 6px;
+          height: 26px;
+        }
+
+        .bb-scale-chain-line {
+          width: 2px;
+          height: 100%;
+          background: linear-gradient(180deg, #d0ddff, #1f6ad5);
+          border-radius: 999px;
+        }
+
+        .bb-scale-pan {
+          width: 70px;
+          height: 30px;
+          border-radius: 999px;
+          border: 2px solid #1f6ad5;
+          background: radial-gradient(circle at 30% 0%, #ffffff, #dde7ff);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 4px 10px rgba(11, 42, 91, 0.35);
+          position: relative;
+          overflow: hidden;
+        }
+
+        .bb-scale-pan::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), transparent);
+          opacity: 0.75;
+          pointer-events: none;
+        }
+
+        .bb-scale-pan-left {
+          border-color: #c62828;
+        }
+
+        .bb-scale-pan-right {
+          border-color: #1f6ad5;
+        }
+
+        .bb-wrong-letters {
+          position: relative;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 4px;
+          justify-content: center;
+          padding: 2px 0;
+          z-index: 1;
+        }
+
+        .bb-wrong-chip {
+          padding: 1px 4px;
+          border-radius: 8px;
+          background: #ffebee;
+          color: #b71c1c;
+          font-size: 0.7rem;
+          font-weight: 700;
+        }
+
+        .bb-right-footer {
+          font-size: 0.76rem;
+          color: #345896;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .bb-right-footer strong {
+          color: #0b2a5b;
+        }
+
+        .bb-tag {
+          padding: 2px 8px;
+          border-radius: 999px;
+          background: #e3ebff;
+          color: #0b2a5b;
+          font-size: 0.68rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
+        }
+
+        .bb-actions-row {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-top: 8px;
+        }
+
+        .bb-secondary-btn {
+          padding: 6px 12px;
+          border-radius: 999px;
+          border: 1px solid rgba(11, 42, 91, 0.3);
+          background: transparent;
+          color: #0b2a5b;
+          font-size: 0.78rem;
+          font-weight: 600;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          transition: background 120ms ease-out, color 120ms ease-out, transform 120ms ease-out, box-shadow 120ms ease-out, border-color 120ms.ease-out;
+        }
+
+        .bb-secondary-btn:hover {
+          background: rgba(11, 42, 91, 0.06);
+          transform: translateY(-1px);
+        }
+
+        .bb-secondary-btn:active {
+          transform: translateY(0);
+        }
+
+        .bb-secondary-btn[disabled] {
+          opacity: 0.45;
+          cursor: default;
+          transform: none;
+        }
+
+        @keyframes bb-next-flash {
+          0% {
+            background: rgba(31, 106, 213, 0.1);
+            border-color: #1f6ad5;
+            box-shadow: 0 0 0 0 rgba(31, 106, 213, 0.6);
+            color: #0b2a5b;
+          }
+          50% {
+            background: rgba(31, 106, 213, 0.18);
+            border-color: #1f6ad5;
+            box-shadow: 0 0 0 6px rgba(31, 106, 213, 0.0);
+            color: #0b2a5b;
+          }
+          100% {
+            background: rgba(31, 106, 213, 0.1);
+            border-color: #1f6ad5;
+            box-shadow: 0 0 0 0 rgba(31, 106, 213, 0.0);
+            color: #0b2a5b;
+          }
+        }
+
+        .bb-secondary-btn.bb-next-ready {
+          animation: bb-next-flash 900ms.ease-out infinite;
+          font-weight: 700;
+        }
+
+        .bb-celebration-overlay {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 3;
+        }
+
+        .bb-celebration-banner {
+          padding: 8px 16px;
+          border-radius: 999px;
+          background: linear-gradient(135deg, #1f6ad5, #148244);
+          color: #ffffff;
+          font-size: 0.8rem;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+          animation: bb-celebrate-pop 600ms ease-out, bb-celebrate-glow 1400ms ease-in-out infinite alternate;
+        }
+
+        .bb-celebration-stars {
+          font-size: 1rem;
+        }
+
+        @keyframes bb-celebrate-pop {
+          0% {
+            transform: translateY(-18px) scale(0.8);
+            opacity: 0;
+          }
+          60% {
+            transform: translateY(0) scale(1.02);
+            opacity: 1;
+          }
+          100% {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+          }
+        }
+
+        @keyframes bb-celebrate-glow {
+          0% {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+          }
+          100% {
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+          }
+        }
+      `}</style>
+
+            <div className="bb-card">
+              {gameCompleted && (
+                <div className="bb-celebration-overlay">
+                  <div className="bb-celebration-banner">
+                    <span className="bb-celebration-stars">✨✨</span>
+                    <span>All terms complete — Bluebook scales in balance!</span>
+                  </div>
+                </div>
+              )}
+
+              <div className="bb-main-panel">
+                <div className="bb-header">
+                  <div className="bb-title-row">
+                    <div>
+                      <div className="bb-title">
+                        Bluebook Citation Terminology Challenge
+                      </div>
+                      <div className="bb-subtitle">Interactive Scales of Justice</div>
+                    </div>
+                  </div>
+                </div>
+
+                {renderWordDisplay()}
+
+                <div className="bb-clue-box">
+                  <div className="bb-clue-label">Clue</div>
+                  <div>{currentTerm.clue}</div>
+                </div>
+
+                <div className="bb-input-area">
+                  <div className="bb-alpha-grid">
+                    {alphabet.map((letter) => {
+                      const isWrong = wrongLetters.includes(letter);
+                      const isGuessed = guessedLetters.includes(letter);
+                      const used = isWrong || isGuessed;
+
+                      let btnClasses = "bb-alpha-btn";
+                      if (used || status !== "playing") {
+                        btnClasses += " used";
+                      }
+                      if (isWrong) {
+                        btnClasses += " bb-alpha-wrong";
+                      }
+                      if (
+                        letter === lastGuessLetter &&
+                        lastGuessType === "correct"
+                      ) {
+                        btnClasses += " flash-correct";
+                      }
+                      if (letter === lastGuessLetter && lastGuessType === "wrong") {
+                        btnClasses += " flash-wrong";
+                      }
+
+                      return (
+                        <button
+                          key={letter}
+                          type="button"
+                          className={btnClasses}
+                          onClick={() => {
+                            if (!used && status === "playing") {
+                              handleAlphabetClick(letter);
+                            }
+                          }}
+                          disabled={used || status !== "playing"}
+                        >
+                          {letter}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div
+                    className={
+                      "bb-status-line " +
+                      (status === "won"
+                        ? "win"
+                        : status === "lost"
+                        ? "lose"
+                        : "")
+                    }
+                  >
+                    {message}
+                  </div>
+
+                  <div className="bb-progress-row">
+                    <div>
+                      Wrong guesses: {wrongCount} / {MAX_WRONG}
+                    </div>
+                    <div className="bb-dot-row">
+                      {Array.from({ length: totalLevels }).map((_, idx) => (
+                        <span
+                          key={idx}
+                          className={
+                            "bb-dot" +
+                            (idx <= levelIndex && status !== "lost" ? " filled" : "")
+                          }
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="bb-actions-row">
+                    <button
+                      type="button"
+                      className="bb-secondary-btn"
+                      onClick={handleRetryLevel}
+                    >
+                      Retry Term
+                    </button>
+                    <button
+                      type="button"
+                      className={
+                        "bb-secondary-btn" +
+                        (nextTermAvailable ? " bb-next-ready" : "")
+                      }
+                      onClick={handleNextLevel}
+                      disabled={status !== "won" || isLastLevel}
+                    >
+                      Next Term
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bb-right-panel">
+                <div className="bb-scale-wrapper">
+                  <div className="bb-scale">
+                    <div className="bb-scale-base" />
+                    <div className="bb-scale-pillar" />
+                    <div className="bb-scale-cap" />
+                    <div
+                      className="bb-scale-beam"
+                      style={{
+                        transform: `translateX(-50%) rotate(${tiltAmount}deg)`
+                      }}
+                    >
+                      <div className="bb-scale-beam-inner">
+                        <div className="bb-scale-arm">
+                          <div className="bb-scale-chain-lines">
+                            <span className="bb-scale-chain-line" />
+                            <span className="bb-scale-chain-line" />
+                            <span className="bb-scale-chain-line" />
+                          </div>
+                          <div className="bb-scale-pan bb-scale-pan-left">
+                            <div className="bb-wrong-letters">
+                              {wrongLetters.map((l) => (
+                                <span key={l} className="bb-wrong-chip">
+                                  {l}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="bb-scale-arm">
+                          <div className="bb-scale-chain-lines">
+                            <span className="bb-scale-chain-line" />
+                            <span className="bb-scale-chain-line" />
+                            <span className="bb-scale-chain-line" />
+                          </div>
+                          <div className="bb-scale-pan bb-scale-pan-right" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bb-right-footer">
+                  <div>Wrong guesses tip the scale out of balance.</div>
+                  <div className="bb-tag">Bluebook 22nd ed. practice</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<BluebookTerminologyGame />);
+    </script>
+  </body>
+</html>
